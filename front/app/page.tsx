@@ -1,17 +1,14 @@
 import { createClient } from '@/utils/supabase/server'
-import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 
 export default async function Page() {
-  const cookieStore = await cookies()
-  const supabase = createClient(cookieStore)
+  const supabase = await createClient()
 
-  const { data: todos } = await supabase.from('todos').select()
+  const { data: { user } } = await supabase.auth.getUser()
 
-  return (
-    <ul>
-      {todos?.map((todo) => (
-        <li>{todo}</li>
-      ))}
-    </ul>
-  )
+  if (user) {
+    redirect('/app')
+  } else {
+    redirect('/login')
+  }
 }
