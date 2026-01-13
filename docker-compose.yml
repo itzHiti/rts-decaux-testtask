@@ -6,3 +6,16 @@ services:
       - "3000:3000"
     env_file:
       - .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  supabase:
+    image: supabase/tap/supabase:latest
+    container_name: supabase_cli_runner
+    volumes:
+      - .:/project
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io
+    working_dir: /project
+    command: sh -c "supabase start && tail -f /dev/null"
